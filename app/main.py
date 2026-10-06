@@ -23,6 +23,10 @@ class Posts(BaseModel):
     content : str 
     is_published : bool = True  # default value 
 
+class UpdatePosts(BaseModel):
+    title: str | None = None
+    content: str | None = None
+    is_published : bool | None= None
 
 ######## database 
 while True:
@@ -46,22 +50,12 @@ while True:
 
         
 
-######## helper fn 
-
-def idAssignment(payLoad, id):
-    payLoad = payLoad.dict() 
-    payLoad["id"]= id 
-    return payLoad
+######## helper functions
 
 def findPostbyId(id: int): 
     cursor.execute(""" SELECT * FROM posts WHERE id = (%s) """,(id,))
     d = cursor.fetchone()
     return d 
-
-def findPostIndex(id):
-    for i, d in enumerate(my_posts):
-        if d["id"] == id:
-            return i 
 
 ######## routes
 
@@ -119,5 +113,21 @@ def update_post(id:int, payload : Posts):
     post = cursor.fetchone()
     if post ==None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"post with id: {id},not found")
+    conn.commit()
+    return {"data": post}
+
+@app.patch("/posts/{id}")
+def update_post(id:int,payload: UpdatePosts):
+    if id < 1:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail="pls pass valid Id")
+    cursor.execute("""UPDATE posts SET title = COALESCE(%s, title), 
+                                        content = COALESCE(%s, content),
+                                        is_published = COALESCE(%s, is_published) 
+                                        WHERE id = (%s) RETURNING * """,
+                                        (payload.title, payload.content, payload.is_published, id)
+                   )
+    post = cursor.fetchone()
+    if post == None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"post with id:{id}, not found")
     conn.commit()
     return {"data": post}
