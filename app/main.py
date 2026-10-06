@@ -99,9 +99,8 @@ async def create_post(payLoad : Posts):
 
 @app.delete("/posts/{id}",status_code= status.HTTP_204_NO_CONTENT )
 def delete_post(id: int):
-    if id == None or id < 1:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="pls pass the valid Id")
-    
+    if id < 1:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail="pls pass the valid Id")
     cursor.execute("""DELETE FROM posts WHERE id = (%s) RETURNING * """,(id,))
     post = cursor.fetchone()
     if post == None:
@@ -112,12 +111,13 @@ def delete_post(id: int):
 
 
 @app.put("/posts/{id}")
-def update_post(id:int, post : Posts):
-    idx = findPostIndex(id)
-    if idx ==None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"post with id: {id},not found")
+def update_post(id:int, payload : Posts):
+    if id < 1:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail="pls pass valid Id")
 
-    post = post.dict()
-    post['id'] = id 
-    my_posts[idx] = post
+    cursor.execute(""" UPDATE posts SET title = (%s),content =(%s) WHERE id = (%s) RETURNING *""",(payload.title,payload.content,id))
+    post = cursor.fetchone()
+    if post ==None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"post with id: {id},not found")
+    conn.commit()
     return {"data": post}
