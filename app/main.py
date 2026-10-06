@@ -1,7 +1,18 @@
 from fastapi import FastAPI, Response,status, HTTPException
 from fastapi.params import Body
 from pydantic import BaseModel
+import time
+import psycopg
+from psycopg.rows import dict_row
+from dotenv  import load_dotenv
+import os 
 
+
+
+
+
+
+load_dotenv()
 
 app = FastAPI()
 
@@ -14,9 +25,26 @@ class Posts(BaseModel):
 
 
 ######## database 
+while True:
+    try:
+        conn = psycopg.connect(
+            dbname= os.getenv('dbname'), 
+            user=os.getenv("user"),
+            password=os.getenv("password"),
+            port = os.getenv("port"), 
+            host=os.getenv("host"), 
+            row_factory = dict_row
+        )
 
-my_posts= [{"title": "title 1", "content": "content 1", "id" : 1 },{"title": "title 2", "content": "content 2", "id" : 2 }]
+        cursor = conn.cursor()
+        print("connections successfull")
+        break 
+    except Exception as err:
+        print("db Connection FAILD")
+        print('Error : ',err)
+        time.sleep(1)
 
+        
 
 ######## helper fn 
 
@@ -44,7 +72,9 @@ async def root():
 
 @app.get("/posts")
 async def get_post():
-    return {"data": my_posts}
+    cursor.execute("""SELECT * FROM posts """)
+    posts = cursor.fetchall()
+    return {"data": posts}
 
 
 @app.get("/posts/{id}")
