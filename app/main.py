@@ -21,7 +21,7 @@ app = FastAPI()
 class Posts(BaseModel):
     title: str 
     content : str 
-    # publish : bool = True  # default value 
+    is_published : bool = True  # default value 
 
 
 ######## database 
@@ -88,11 +88,15 @@ async def get_post(id:int,response: Response):
 
 
 @app.post("/posts",status_code=status.HTTP_201_CREATED)
-async def create_post(payLoad : Posts):  # validated with pydantic 
-    id = my_posts[-1]["id"] +1 
-    payLoad=idAssignment(payLoad,id)
-    my_posts.append(payLoad)
-    return {"Post": "new Post created successfully", "data": my_posts[-1]}
+async def create_post(payLoad : Posts):
+    cursor.execute(""" INSERT INTO posts (title, content, is_published) 
+                        VALUES (%s, %s, %s)     
+                        RETURNING * """, (payLoad.title, payLoad.content,payLoad.is_published)
+                )
+    new_post = cursor.fetchone()
+    conn.commit()
+    return {"data": new_post}    
+
 
 @app.delete("/posts/{id}",status_code = status.HTTP_204_NO_CONTENT)
 async def delete_post(id:int):
