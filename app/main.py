@@ -97,16 +97,18 @@ async def create_post(payLoad : Posts):
     conn.commit()
     return {"data": new_post}    
 
+@app.delete("/posts/{id}",status_code= status.HTTP_204_NO_CONTENT )
+def delete_post(id: int):
+    if id == None or id < 1:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED,detail="pls pass the valid Id")
+    
+    cursor.execute("""DELETE FROM posts WHERE id = (%s) RETURNING * """,(id,))
+    post = cursor.fetchone()
+    if post == None:
+        raise HTTPException(status_code =status.HTTP_404_NOT_FOUND, detail =  f"post with id:{id}, not found")
+    conn.commit()
+    return Response(status_code= status.HTTP_204_NO_CONTENT) 
 
-@app.delete("/posts/{id}",status_code = status.HTTP_204_NO_CONTENT)
-async def delete_post(id:int):
-    if id == None:
-        raise HTTPException(status_code=  status.HTTP_401_UNAUTHORIZED, detail="pls pass the valid Id")
-    idx = findPostIndex(id)
-    if idx == None:
-        raise HTTPException(status_code= status.HTTP_404_NOT_FOUND, detail=f"post with id:{id} not found")
-    my_posts.pop(idx)
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @app.put("/posts/{id}")
