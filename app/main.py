@@ -53,10 +53,10 @@ def idAssignment(payLoad, id):
     payLoad["id"]= id 
     return payLoad
 
-def findPostbyId(id): 
-    for d in my_posts:
-        if d["id"] == id:
-            return d 
+def findPostbyId(id: int): 
+    cursor.execute(""" SELECT * FROM posts WHERE id = (%s) """,(id,))
+    d = cursor.fetchone()
+    return d 
 
 def findPostIndex(id):
     for i, d in enumerate(my_posts):
