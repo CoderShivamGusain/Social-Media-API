@@ -24,3 +24,12 @@ SessionLocal = sessionmaker(autoflush=False, bind=engine)
 # base class 
 
 Base = declarative_base()
+
+#dependency for the endpoints
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db 
+    finally:
+        db.close()
