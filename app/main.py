@@ -7,10 +7,11 @@ from psycopg.rows import dict_row
 from dotenv  import load_dotenv
 import os 
 
+from .database import Base, engine
+from .models import Post
 
 
-
-
+Base.metadata.create_all(bind= engine)
 
 load_dotenv()
 
