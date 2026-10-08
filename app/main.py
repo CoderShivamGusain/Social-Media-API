@@ -63,7 +63,7 @@ def findPostbyId(id: int):
 
 @app.get('/sqlalchemy')
 def get_data(db:session= Depends(get_db)):
-    return {"status":"successful" }
+    return {"status":"successful sqlalchemy" }
 
 
 @app.get("/")

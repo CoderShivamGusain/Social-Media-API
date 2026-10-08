@@ -8,7 +8,7 @@ class Post(Base):
     id =  Column(Integer, nullable= False, primary_key= True, autoincrement=True)
     title  = Column(String, nullable= False)
     content = Column(String,nullable= False)
-    is_published = Column(Boolean, nullable=False, default= True)
+    is_published = Column(Boolean, nullable=False, server_default='TRUE' )
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable= False)
 
     
