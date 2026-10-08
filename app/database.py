@@ -2,6 +2,8 @@ from sqlalchemy import  create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 from dotenv import load_dotenv
 import os 
+from urllib.parse import quote_plus
+
 load_dotenv()
 
 dbname= os.getenv('dbname') 
@@ -9,6 +11,9 @@ user=os.getenv("user")
 password=os.getenv("password")
 port = os.getenv("port")
 host=os.getenv("host")
+
+
+password = quote_plus(password)
 
 # SQLALCHEMY_DB_URL = "postgresql://<username>:<password>@<ipaddress/hostname>/<database_name>" 
 

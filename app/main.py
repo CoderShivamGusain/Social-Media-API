@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Response,status, HTTPException
+from fastapi import FastAPI, Response,status, HTTPException, Depends
 from fastapi.params import Body
 from pydantic import BaseModel
 import time
@@ -7,9 +7,10 @@ from psycopg.rows import dict_row
 from dotenv  import load_dotenv
 import os 
 
-from .database import Base, engine
+from .database import Base, engine, get_db
+from . import models
 from .models import Post
-
+from sqlalchemy.orm import session
 
 Base.metadata.create_all(bind= engine)
 
@@ -49,7 +50,7 @@ while True:
         print('Error : ',err)
         time.sleep(1)
 
-        
+
 
 ######## helper functions
 
@@ -59,6 +60,11 @@ def findPostbyId(id: int):
     return d 
 
 ######## routes
+
+@app.get('/sqlalchemy')
+def get_data(db:session= Depends(get_db)):
+    return {"status":"successful" }
+
 
 @app.get("/")
 async def root():
