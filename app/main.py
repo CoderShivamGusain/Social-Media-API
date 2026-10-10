@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Response,status, HTTPException, Depends
-from fastapi.params import Body
-from schemas import Posts , UpdatePosts
+# from fastapi.params import Body
+from typing import List
+from .schemas import Posts , UpdatePosts, PostsResponse
 import time
 import psycopg
 from psycopg.rows import dict_row
@@ -62,8 +63,12 @@ async def root():
 
 
 
+##############------------  GET REQUESTS --------------------------##############  
 
-######### To get all the post  with SQL 
+
+####### To get all the posts
+
+#  with SQL 
 
 # @app.get("/posts")
 # async def get_post():
@@ -71,19 +76,18 @@ async def root():
 #     posts = cursor.fetchall()
 #     return {"data": posts}
 
-#########  To get all the post with ORM
-@app.get("/posts")
+# with ORM
+@app.get("/posts",response_model=List[PostsResponse])
 async def get_post(db :session = Depends(get_db)):
     post = db.query(models.Post).all()
-    return {"data": post}
+    return post
 
 
 
+####### To get a post with a id 
 
 
-
-
-############  To get a post with a id , with SQL
+#  with SQL
 
 # @app.get("/posts/{id}")
 # async def get_post(id:int,response: Response):
@@ -95,22 +99,28 @@ async def get_post(db :session = Depends(get_db)):
 #     return {"post_data": post}
 
 
-############  To get a post with a id , with ORM 
+#  with ORM 
 
-@app.get("/posts/{id}")
+@app.get("/posts/{id}",response_model=PostsResponse)
 async def get_post(id:int,db: session= Depends(get_db)):
     post = db.query(models.Post).filter(models.Post.id == id).first()
     if post is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"post with id :{id},not found")
 
-    return {'data': post}
+    return post
 
 
 
 
+##############------------  POST REQUESTS  --------------------------##############  
 
 
-############## To create post with SQL 
+
+
+####### To create a post 
+
+
+# with SQL 
 
 # @app.post("/posts",status_code=status.HTTP_201_CREATED)
 # async def create_post(payLoad : Posts):
@@ -123,9 +133,9 @@ async def get_post(id:int,db: session= Depends(get_db)):
 #     return {"data": new_post}    
 
 
-########### To create post with ORM 
+# with ORM 
 
-@app.post("/posts",status_code=status.HTTP_201_CREATED)
+@app.post("/posts",status_code=status.HTTP_201_CREATED,response_model=PostsResponse)
 async def create_post(payload : Posts,db : session= Depends(get_db)):
 
     # new_post = models.Post(title=payload.title, content= payload.content,is_published = payload.is_published)
@@ -133,14 +143,18 @@ async def create_post(payload : Posts,db : session= Depends(get_db)):
     db.add(new_post)
     db.commit()
     db.refresh(new_post)
-    return {"data": new_post}
+    return new_post
 
 
 
 
 
+##############------------  DELETE REQUESTS  --------------------------##############  
 
-############## To delete post with SQL 
+
+####### To delete a post 
+
+# with SQL 
 
 # @app.delete("/posts/{id}",status_code= status.HTTP_204_NO_CONTENT )
 # def delete_post(id: int):
@@ -153,7 +167,7 @@ async def create_post(payload : Posts,db : session= Depends(get_db)):
 #     conn.commit()
 #     return Response(status_code= status.HTTP_204_NO_CONTENT) 
 
-############# To delete post with ORM 
+####### with ORM 
 
 @app.delete("/posts/{id}",status_code=status.HTTP_204_NO_CONTENT)
 def delete_post(id: int, db: session= Depends(get_db)):
@@ -167,10 +181,12 @@ def delete_post(id: int, db: session= Depends(get_db)):
 
 
 
+##############------------  UPDATE REQUESTS  --------------------------##############  
+
+####### To update a post completely
 
 
-
-############# To update post with SQL 
+##  with SQL 
  
 # @app.put("/posts/{id}")
 # def update_post(id:int, payload : Posts):
@@ -185,9 +201,9 @@ def delete_post(id: int, db: session= Depends(get_db)):
 #     return {"data": post}
 
 
-############# To update post with ORM
+##  with ORM
 
-@app.put("/posts/{id}") 
+@app.put("/posts/{id}",response_model=PostsResponse) 
 def update_post(id:int,payload: Posts, db: session=Depends(get_db)):
     post = db.query(models.Post).filter(models.Post.id ==id).first()
     if post is None:
@@ -197,9 +213,15 @@ def update_post(id:int,payload: Posts, db: session=Depends(get_db)):
     post.is_published = payload.is_published
     db.commit()
     db.refresh(post)
-    return {"updated_post": post }
+    return post
 
-###########  To update (PATCH req) post with SQL
+
+
+##############------------  PATCH REQUESTS  --------------------------##############  
+
+###########  To update a post partially 
+
+##  with SQL
 
 # @app.patch("/posts/{id}")
 # def update_post(id:int,payload: UpdatePosts):
@@ -218,9 +240,9 @@ def update_post(id:int,payload: Posts, db: session=Depends(get_db)):
 #     return {"data": post}
 
 
-###########  To update (PATCH req) post with ORM 
+## with ORM 
 
-@app.patch("/posts/{id}")
+@app.patch("/posts/{id}",response_model=PostsResponse)
 def update_post(id:int, payload : UpdatePosts, db: session= Depends(get_db)):
     post = db.query(models.Post).filter(models.Post.id ==id).first()
     if post is None:
@@ -231,4 +253,4 @@ def update_post(id:int, payload : UpdatePosts, db: session= Depends(get_db)):
 
     db.commit()
     db.refresh(post)
-    return {"data":post}
+    return post
