@@ -1,6 +1,6 @@
 from fastapi import FastAPI, Response,status, HTTPException, Depends
 from fastapi.params import Body
-from pydantic import BaseModel
+from schemas import Posts , UpdatePosts
 import time
 import psycopg
 from psycopg.rows import dict_row
@@ -17,18 +17,6 @@ Base.metadata.create_all(bind= engine)
 load_dotenv()
 
 app = FastAPI()
-
-######## payload validation 
-
-class Posts(BaseModel):
-    title: str 
-    content : str 
-    is_published : bool = True  # default value 
-
-class UpdatePosts(BaseModel):
-    title: str | None = None
-    content: str | None = None
-    is_published : bool | None= None
 
 ######## database connection without sqlalchemy or Base URL
 while True:
@@ -63,9 +51,9 @@ def findPostbyId(id: int):
 
 
 ########### test the ORM connection 
-@app.get('/sqlalchemy')
-def get_data(db:session= Depends(get_db)):
-    return {"status":"successful sqlalchemy" }
+# @app.get('/sqlalchemy')
+# def get_data(db:session= Depends(get_db)):
+#     return {"status":"successful sqlalchemy" }
 
 
 @app.get("/")
