@@ -1,4 +1,5 @@
 from pydantic import BaseModel
+from datetime import datetime
 
 ######## payload validation via pydantic schemas
 
@@ -11,3 +12,7 @@ class UpdatePosts(BaseModel):
     title: str | None = None
     content: str | None = None
     is_published : bool | None= None
+
+class PostsResponse(Posts):
+    id : int 
+    created_at: datetime
