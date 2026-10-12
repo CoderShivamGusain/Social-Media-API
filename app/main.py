@@ -9,7 +9,7 @@ from dotenv  import load_dotenv
 import os 
 
 from .database import Base, engine, get_db
-from . import models, schemas
+from . import models, schemas, utils
 from .models import Post
 from sqlalchemy.orm import session
 
@@ -261,6 +261,9 @@ def update_post(id:int, payload : UpdatePosts, db: session= Depends(get_db)):
 
 @app.post("/users", status_code=status.HTTP_201_CREATED, response_model= schemas.UserOut)
 def createUser(user: schemas.UserCreate, db: session = Depends(get_db)):
+    # hashing the password before inserting to db 
+    hashed_pass = utils.hash(user.password)
+    user.password = hashed_pass
 
     new_user = models.Users(**user.dict())
     db.add(new_user)
