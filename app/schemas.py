@@ -1,8 +1,9 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr, ConfigDict
 from datetime import datetime
 
 ######## payload validation via pydantic schemas
 
+## for posts
 class Posts(BaseModel):
     title: str 
     content : str 
@@ -16,3 +17,22 @@ class UpdatePosts(BaseModel):
 class PostsResponse(Posts):
     id : int 
     created_at: datetime
+
+    # class Config:
+    #     orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
+
+## for Users
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str 
+
+class UserOut(BaseModel):
+    id :int 
+    email: EmailStr
+    created_at: datetime
+
+    # class Config:
+    #     orm_mode = True
+
+    model_config = ConfigDict(from_attributes=True)

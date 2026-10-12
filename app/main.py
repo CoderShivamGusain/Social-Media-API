@@ -9,7 +9,7 @@ from dotenv  import load_dotenv
 import os 
 
 from .database import Base, engine, get_db
-from . import models
+from . import models, schemas
 from .models import Post
 from sqlalchemy.orm import session
 
@@ -62,7 +62,7 @@ async def root():
     return {"message": "hey bro, let's learn the python fastAPI.. "}
 
 
-
+#############################  ROUTES FOR Posts ###########################
 ##############------------  GET REQUESTS --------------------------##############  
 
 
@@ -254,3 +254,16 @@ def update_post(id:int, payload : UpdatePosts, db: session= Depends(get_db)):
     db.commit()
     db.refresh(post)
     return post
+
+
+
+#############################  ROUTES FOR Users ###########################
+
+@app.post("/users", status_code=status.HTTP_201_CREATED, response_model= schemas.UserOut)
+def createUser(user: schemas.UserCreate, db: session = Depends(get_db)):
+
+    new_user = models.Users(**user.dict())
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return new_user
