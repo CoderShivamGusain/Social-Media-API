@@ -1,0 +1,32 @@
+from .. import models, schemas, utils 
+from sqlalchemy.orm import session 
+from ..database import get_db
+from fastapi import HTTPException, Depends, Response, status,APIRouter
+
+router = APIRouter(
+    prefix= '/users',
+    tags=["Users"]
+)
+
+#############################  ROUTES FOR Users ###########################
+
+# create user
+@router.post("/", status_code=status.HTTP_201_CREATED, response_model= schemas.UserOut)
+def createUser(user: schemas.UserCreate, db: session = Depends(get_db)):
+    # hashing the password before inserting to db 
+    hashed_pass = utils.hash(user.password)
+    user.password = hashed_pass
+
+    new_user = models.Users(**user.dict())
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
+    return new_user
+
+# check user by id 
+@router.get("/{id}",response_model=schemas.UserOut)
+def get_user(id:int , db: session= Depends(get_db)):
+    user = db.query(models.Users).filter(models.Users.id == id).first()
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"user with id : {id}, not found")
+    return user 
