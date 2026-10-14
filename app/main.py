@@ -259,6 +259,7 @@ def update_post(id:int, payload : UpdatePosts, db: session= Depends(get_db)):
 
 #############################  ROUTES FOR Users ###########################
 
+# create user
 @app.post("/users", status_code=status.HTTP_201_CREATED, response_model= schemas.UserOut)
 def createUser(user: schemas.UserCreate, db: session = Depends(get_db)):
     # hashing the password before inserting to db 
@@ -270,3 +271,11 @@ def createUser(user: schemas.UserCreate, db: session = Depends(get_db)):
     db.commit()
     db.refresh(new_user)
     return new_user
+
+# check user by id 
+@app.get("/users/{id}",response_model=schemas.UserOut)
+def get_user(id:int , db: session= Depends(get_db)):
+    user = db.query(models.Users).filter(models.Users.id == id).first()
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"user with id : {id}, not found")
+    return user 
