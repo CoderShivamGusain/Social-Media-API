@@ -5,7 +5,7 @@ from psycopg.rows import dict_row
 from dotenv  import load_dotenv
 import os 
 from .database import Base, engine
-from .routes import post, user 
+from .routes import post, user , auth
 
 ## Creating Tables in the DB 
 Base.metadata.create_all(bind= engine)
@@ -16,6 +16,7 @@ Base.metadata.create_all(bind= engine)
 app = FastAPI()
 app.include_router(post.router)
 app.include_router(user.router)
+app.include_router(auth.router)
 
 ######## database connection without sqlalchemy or Base URL
 load_dotenv()

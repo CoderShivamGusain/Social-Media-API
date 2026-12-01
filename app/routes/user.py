@@ -2,6 +2,7 @@ from .. import models, schemas, utils
 from sqlalchemy.orm import session 
 from ..database import get_db
 from fastapi import HTTPException, Depends, Response, status,APIRouter
+from typing import List
 
 router = APIRouter(
     prefix= '/users',
@@ -30,3 +31,11 @@ def get_user(id:int , db: session= Depends(get_db)):
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"user with id : {id}, not found")
     return user 
+
+# get all the users 
+@router.get("/",response_model=List[schemas.UserOut])
+def get_user(db: session= Depends(get_db)):
+    users = db.query(models.Users.id, models.Users.email, models.Users.created_at).all()
+    if users is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"no users found")
+    return users
