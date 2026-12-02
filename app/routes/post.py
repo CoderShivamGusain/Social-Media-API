@@ -1,5 +1,5 @@
 from typing import List
-from .. import models, schemas 
+from .. import models, schemas, oauth2
 from sqlalchemy.orm import session 
 from ..database import get_db
 from fastapi import HTTPException, Depends, Response, status,APIRouter
@@ -84,7 +84,7 @@ async def get_post(id:int,db: session= Depends(get_db)):
 # with ORM 
 
 @router.post("/",status_code=status.HTTP_201_CREATED,response_model=schemas.PostsResponse)
-async def create_post(payload : schemas.Posts,db : session= Depends(get_db)):
+async def create_post(payload : schemas.Posts, db : session= Depends(get_db),get_current_user: int = Depends(oauth2.get_current_user)):
 
     # new_post = models.Post(title=payload.title, content= payload.content,is_published = payload.is_published)
     new_post = models.Post(**payload.dict())

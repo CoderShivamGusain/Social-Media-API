@@ -1,5 +1,6 @@
 from pydantic import BaseModel, EmailStr, ConfigDict
 from datetime import datetime
+from typing import Optional
 
 ######## payload validation via pydantic schemas
 
@@ -40,3 +41,12 @@ class UserOut(BaseModel):
 class UserLogin(BaseModel):
     email : EmailStr 
     password: str 
+
+# validation class for sending token for the first time
+class Token(BaseModel):
+    access_token: str 
+    token_type: str 
+
+# validation class for getting login via token for the future 
+class TokenData(BaseModel):
+    id : Optional[str] = None 
