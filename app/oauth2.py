@@ -1,7 +1,8 @@
 from datetime import datetime, timedelta
-from . import schemas
+from . import schemas, database, models
 from fastapi import Depends , HTTPException, status
 from fastapi.security import OAuth2PasswordBearer 
+from sqlalchemy.orm import Session
 import jwt 
 import os
 from dotenv import load_dotenv 
@@ -35,9 +36,12 @@ def varify_access_token(token : str, credentials_exceptions):
         raise credentials_exceptions 
     return token_data
 
-def get_current_user(token : str = Depends(oauth2_scheme)):
+def get_current_user(token : str = Depends(oauth2_scheme), db : Session = Depends(database.get_db)):
     credentials_exceptions = HTTPException(status_code=status.HTTP_403_FORBIDDEN, 
                                            detail= "could not validate credential", 
                                            headers={"www.Authenticate":"bearer"}
                                            )
-    return varify_access_token(token , credentials_exceptions)
+    token = varify_access_token(token , credentials_exceptions)
+    user = db.query(models.Users).filter(models.Users.id == token.id).first()
+
+    return user

@@ -84,7 +84,7 @@ async def get_post(id:int,db: Session= Depends(get_db)):
 # with ORM 
 
 @router.post("/",status_code=status.HTTP_201_CREATED,response_model=schemas.PostsResponse)
-async def create_post(payload : schemas.Posts, db : Session= Depends(get_db),user_id: int = Depends(oauth2.get_current_user)):
+async def create_post(payload : schemas.Posts, db : Session= Depends(get_db),user: int = Depends(oauth2.get_current_user)):
 
     # new_post = models.Post(title=payload.title, content= payload.content,is_published = payload.is_published)
     new_post = models.Post(**payload.dict())
@@ -118,7 +118,7 @@ async def create_post(payload : schemas.Posts, db : Session= Depends(get_db),use
 ####### with ORM 
 
 @router.delete("/{id}",status_code=status.HTTP_204_NO_CONTENT)
-def delete_post(id: int, db: Session= Depends(get_db),user_id: int = Depends(oauth2.get_current_user)):
+def delete_post(id: int, db: Session= Depends(get_db),user: int = Depends(oauth2.get_current_user)):
 
     post = db.query(models.Post).filter(models.Post.id == id).first()
     if post is None:
@@ -152,7 +152,7 @@ def delete_post(id: int, db: Session= Depends(get_db),user_id: int = Depends(oau
 ##  with ORM
 
 @router.put("/{id}",response_model=schemas.PostsResponse) 
-async def update_post(id:int,payload: schemas.Posts, db: Session=Depends(get_db),user_id: int = Depends(oauth2.get_current_user)):
+async def update_post(id:int,payload: schemas.Posts, db: Session=Depends(get_db),user: int = Depends(oauth2.get_current_user)):
     post = db.query(models.Post).filter(models.Post.id ==id).first()
     if post is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"post with id:{id}, not found")
@@ -191,7 +191,7 @@ async def update_post(id:int,payload: schemas.Posts, db: Session=Depends(get_db)
 ## with ORM 
 
 @router.patch("/{id}",response_model=schemas.PostsResponse)
-async def update_post(id:int, payload : schemas.UpdatePosts, db: Session= Depends(get_db),user_id: int = Depends(oauth2.get_current_user)):
+async def update_post(id:int, payload : schemas.UpdatePosts, db: Session= Depends(get_db),user: int = Depends(oauth2.get_current_user)):
     post = db.query(models.Post).filter(models.Post.id ==id).first()
     if post is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"post with id:{id}, not found")
