@@ -1,6 +1,6 @@
 from typing import List
 from .. import models, schemas, oauth2
-from sqlalchemy.orm import session 
+from sqlalchemy.orm import Session
 from ..database import get_db
 from fastapi import HTTPException, Depends, Response, status,APIRouter
 
@@ -26,7 +26,7 @@ router = APIRouter(
 
 # with ORM
 @router.get("/",response_model=List[schemas.PostsResponse])
-async def get_post(db :session = Depends(get_db)):
+async def get_post(db :Session = Depends(get_db)):
     post = db.query(models.Post).all()
     return post
 
@@ -50,7 +50,7 @@ async def get_post(db :session = Depends(get_db)):
 #  with ORM 
 
 @router.get("/{id}",response_model=schemas.PostsResponse)
-async def get_post(id:int,db: session= Depends(get_db)):
+async def get_post(id:int,db: Session= Depends(get_db)):
     post = db.query(models.Post).filter(models.Post.id == id).first()
     if post is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"post with id :{id},not found")
@@ -84,7 +84,7 @@ async def get_post(id:int,db: session= Depends(get_db)):
 # with ORM 
 
 @router.post("/",status_code=status.HTTP_201_CREATED,response_model=schemas.PostsResponse)
-async def create_post(payload : schemas.Posts, db : session= Depends(get_db),get_current_user: int = Depends(oauth2.get_current_user)):
+async def create_post(payload : schemas.Posts, db : Session= Depends(get_db),user_id: int = Depends(oauth2.get_current_user)):
 
     # new_post = models.Post(title=payload.title, content= payload.content,is_published = payload.is_published)
     new_post = models.Post(**payload.dict())
@@ -118,7 +118,7 @@ async def create_post(payload : schemas.Posts, db : session= Depends(get_db),get
 ####### with ORM 
 
 @router.delete("/{id}",status_code=status.HTTP_204_NO_CONTENT)
-def delete_post(id: int, db: session= Depends(get_db)):
+def delete_post(id: int, db: Session= Depends(get_db),user_id: int = Depends(oauth2.get_current_user)):
 
     post = db.query(models.Post).filter(models.Post.id == id).first()
     if post is None:
@@ -152,7 +152,7 @@ def delete_post(id: int, db: session= Depends(get_db)):
 ##  with ORM
 
 @router.put("/{id}",response_model=schemas.PostsResponse) 
-def update_post(id:int,payload: schemas.Posts, db: session=Depends(get_db)):
+async def update_post(id:int,payload: schemas.Posts, db: Session=Depends(get_db),user_id: int = Depends(oauth2.get_current_user)):
     post = db.query(models.Post).filter(models.Post.id ==id).first()
     if post is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"post with id:{id}, not found")
@@ -191,7 +191,7 @@ def update_post(id:int,payload: schemas.Posts, db: session=Depends(get_db)):
 ## with ORM 
 
 @router.patch("/{id}",response_model=schemas.PostsResponse)
-def update_post(id:int, payload : schemas.UpdatePosts, db: session= Depends(get_db)):
+async def update_post(id:int, payload : schemas.UpdatePosts, db: Session= Depends(get_db),user_id: int = Depends(oauth2.get_current_user)):
     post = db.query(models.Post).filter(models.Post.id ==id).first()
     if post is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"post with id:{id}, not found")

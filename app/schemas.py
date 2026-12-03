@@ -49,4 +49,4 @@ class Token(BaseModel):
 
 # validation class for getting login via token for the future 
 class TokenData(BaseModel):
-    id : Optional[str] = None 
+    id : Optional[int] = None 
