@@ -4,26 +4,6 @@ from typing import Optional
 
 ######## payload validation via pydantic schemas
 
-## for posts
-class Posts(BaseModel):
-    title: str 
-    content : str 
-    is_published : bool = True  # default value 
-
-class UpdatePosts(BaseModel):
-    title: str | None = None
-    content: str | None = None
-    is_published : bool | None= None
-
-class PostsResponse(Posts):
-    id : int 
-    created_at: datetime
-    owner_id : int 
-    
-    # class Config:
-    #     orm_mode = True
-    model_config = ConfigDict(from_attributes=True)
-
 ## for Users
 class UserCreate(BaseModel):
     email: EmailStr
@@ -42,6 +22,27 @@ class UserOut(BaseModel):
 class UserLogin(BaseModel):
     email : EmailStr 
     password: str 
+
+## for posts
+class Posts(BaseModel):
+    title: str 
+    content : str 
+    is_published : bool = True  # default value 
+
+class UpdatePosts(BaseModel):
+    title: str | None = None
+    content: str | None = None
+    is_published : bool | None= None
+
+class PostsResponse(Posts):
+    id : int 
+    created_at: datetime
+    owner_id : int 
+    owner : UserOut
+    # class Config:
+    #     orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
+
 
 # validation class for sending token for the first time
 class Token(BaseModel):
