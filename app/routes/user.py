@@ -14,6 +14,11 @@ router = APIRouter(
 # create user
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model= schemas.UserOut)
 def createUser(user: schemas.UserCreate, db: Session = Depends(get_db)):
+
+    user_found = db.query(models.Users).filter(models.Users.email == user.email).first()
+    if user_found : 
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="email already exist")
+    
     # hashing the password before inserting to db 
     hashed_pass = utils.hash(user.password)
     user.password = hashed_pass

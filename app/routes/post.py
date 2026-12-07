@@ -87,7 +87,7 @@ async def get_post(id:int,db: Session= Depends(get_db)):
 async def create_post(payload : schemas.Posts, db : Session= Depends(get_db),user: int = Depends(oauth2.get_current_user)):
 
     # new_post = models.Post(title=payload.title, content= payload.content,is_published = payload.is_published)
-    new_post = models.Post(**payload.dict())
+    new_post = models.Post(owner_id = user.id,**payload.dict())
     db.add(new_post)
     db.commit()
     db.refresh(new_post)
@@ -119,10 +119,15 @@ async def create_post(payload : schemas.Posts, db : Session= Depends(get_db),use
 
 @router.delete("/{id}",status_code=status.HTTP_204_NO_CONTENT)
 def delete_post(id: int, db: Session= Depends(get_db),user: int = Depends(oauth2.get_current_user)):
-
+    
     post = db.query(models.Post).filter(models.Post.id == id).first()
     if post is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"post with id:{id}, not found")
+
+    #check delete authorization
+    if post.owner_id != user.id :
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail=f"not authorized to delete the post with id: {id}")
+        
     db.delete(post)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
@@ -156,9 +161,15 @@ async def update_post(id:int,payload: schemas.Posts, db: Session=Depends(get_db)
     post = db.query(models.Post).filter(models.Post.id ==id).first()
     if post is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"post with id:{id}, not found")
+
+    #check updation authorization
+    if post.owner_id != user.id :
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail=f"not authorized to delete the post with id: {id}")
+        
     post.title = payload.title
     post.content =payload.content 
     post.is_published = payload.is_published
+    post.owner_id = user.id 
     db.commit()
     db.refresh(post)
     return post
@@ -195,7 +206,11 @@ async def update_post(id:int, payload : schemas.UpdatePosts, db: Session= Depend
     post = db.query(models.Post).filter(models.Post.id ==id).first()
     if post is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"post with id:{id}, not found")
-
+    
+    #check updation authorization
+    if post.owner_id != user.id :
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,detail=f"not authorized to delete the post with id: {id}")
+    
     for k, v in payload.model_dump(exclude_unset=True).items():
         setattr(post,k,v)
 

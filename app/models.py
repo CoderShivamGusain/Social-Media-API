@@ -1,5 +1,5 @@
 from .database import Base 
-from sqlalchemy import Integer, Boolean, String, Column, func , DateTime
+from sqlalchemy import Integer, Boolean, String, Column, func , DateTime, ForeignKey
 
 
 class Post(Base):
@@ -10,7 +10,7 @@ class Post(Base):
     content = Column(String,nullable= False)
     is_published = Column(Boolean, nullable=False, server_default='TRUE' )
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable= False)
-
+    owner_id = Column(Integer, ForeignKey("users.id",ondelete="CASCADE"),nullable=False)
 
 class Users(Base):
     __tablename__ = "users"
@@ -18,4 +18,3 @@ class Users(Base):
     email = Column(String, nullable= False, unique= True)
     password = Column(String , nullable=False)
     created_at = Column(DateTime(timezone=True),server_default=func.now(), nullable= False)
-
