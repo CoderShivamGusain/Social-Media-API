@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 from .. import models, schemas, oauth2
 from sqlalchemy.orm import Session
 from ..database import get_db
@@ -26,8 +26,8 @@ router = APIRouter(
 
 # with ORM
 @router.get("/",response_model=List[schemas.PostsResponse])
-async def get_post(db :Session = Depends(get_db)):
-    post = db.query(models.Post).all()
+async def get_post(db :Session = Depends(get_db), limit: int = 10, skip : int = 0, search : Optional[str]="" ):
+    post = db.query(models.Post).filter(models.Post.title.contains(search)).limit(limit).offset(skip).all()
     return post
 
 
