@@ -4,14 +4,11 @@ from fastapi import Depends , HTTPException, status
 from fastapi.security import OAuth2PasswordBearer 
 from sqlalchemy.orm import Session
 import jwt 
-import os
-from dotenv import load_dotenv 
+from app.config import settings
 
-load_dotenv()
-
-token_time = os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES")
-secret_key = os.getenv("SECRET_KEY")
-algorithm = os.getenv("ALGORITHM")
+token_time = settings.ACCESS_TOKEN_EXPIRE_MINUTES
+secret_key = settings.SECRET_KEY
+algorithm = settings.ALGORITHM 
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
