@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr, ConfigDict
+from pydantic import BaseModel, EmailStr, ConfigDict, conint
 from datetime import datetime
 from typing import Optional
 
@@ -52,3 +52,8 @@ class Token(BaseModel):
 # validation class for getting login via token for the future 
 class TokenData(BaseModel):
     id : Optional[int] = None 
+
+# Validation for the vote payload , directions (dir)->  1: giving vote, 0 : not giving vote 
+class Vote(BaseModel):
+    post_id : int 
+    dir : conint(le=1, ge=0) # type: ignore 
