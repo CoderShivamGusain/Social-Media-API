@@ -1,6 +1,7 @@
 from typing import List, Optional
 from .. import models, schemas, oauth2
 from sqlalchemy.orm import Session
+from sqlalchemy import func 
 from ..database import get_db
 from fastapi import HTTPException, Depends, Response, status,APIRouter
 
@@ -25,9 +26,10 @@ router = APIRouter(
 #     return {"data": posts}
 
 # with ORM
-@router.get("/",response_model=List[schemas.PostsResponse])
-async def get_post(db :Session = Depends(get_db), limit: int = 10, skip : int = 0, search : Optional[str]="" ):
-    post = db.query(models.Post).filter(models.Post.title.contains(search)).limit(limit).offset(skip).all()
+@router.get("/",response_model=List[schemas.PostOut])
+async def get_post(db :Session = Depends(get_db),limit: int = 10, skip : int = 0, search : Optional[str]="" ):
+    # post = db.query(models.Post).filter(models.Post.title.contains(search)).limit(limit).offset(skip).all()
+    post = db.query(models.Post,func.count(models.Votes.post_id).label('votes')).join(models.Votes, models.Post.id == models.Votes.post_id,isouter=True).group_by(models.Post.id).filter(models.Post.title.contains(search)).limit(limit).offset(skip).all()
     return post
 
 
@@ -49,9 +51,10 @@ async def get_post(db :Session = Depends(get_db), limit: int = 10, skip : int = 
 
 #  with ORM 
 
-@router.get("/{id}",response_model=schemas.PostsResponse)
-async def get_post(id:int,db: Session= Depends(get_db)):
-    post = db.query(models.Post).filter(models.Post.id == id).first()
+@router.get("/{id}",response_model=schemas.PostOut)
+async def get_post(id:int,db: Session= Depends(get_db),limit: int = 10, skip : int = 0, search : Optional[str]=""):
+    # post = db.query(models.Post).filter(models.Post.id == id).first()
+    post = db.query(models.Post,func.count(models.Votes.post_id).label('votes')).join(models.Votes, models.Post.id == models.Votes.post_id,isouter=True).group_by(models.Post.id).filter(models.Post.id == id).first()
     if post is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,detail=f"post with id :{id},not found")
 

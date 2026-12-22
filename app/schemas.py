@@ -43,6 +43,13 @@ class PostsResponse(Posts):
     #     orm_mode = True
     model_config = ConfigDict(from_attributes=True)
 
+class PostOut(BaseModel):
+    Post : PostsResponse
+    votes : int 
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 
 # validation class for sending token for the first time
 class Token(BaseModel):
