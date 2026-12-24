@@ -1,9 +1,9 @@
 from fastapi import FastAPI
-from .database import Base, engine
+# from .database import Base, engine
 from .routes import post, user , auth, vote
 
-## Creating Tables in the DB 
-Base.metadata.create_all(bind= engine)
+## Creating Tables in the DB using sqlalchemy
+# Base.metadata.create_all(bind= engine)
 
 ## creating fastapi instance 
 

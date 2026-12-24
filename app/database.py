@@ -17,7 +17,7 @@ password = quote_plus(password)
 
 SQLALCHEMY_DB_URL = f"postgresql://{user}:{password}@{host}/{dbname}"
 
-# engine to connect the db
+# # engine to connect the db
 engine = create_engine(url=SQLALCHEMY_DB_URL)
 
 # for each session in a db 
